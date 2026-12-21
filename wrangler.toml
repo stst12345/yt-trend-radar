@@ -1,0 +1,10 @@
+name = "yt-trend-radar"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+# Cloudflare D1 바인딩 — 무료 플랜 계정당 D1 10개 한도(7406)로 새 DB 대신
+# 같은 계정의 kw-analyzer-db 안에 tr_ 접두어 전용 테이블로 분리 저장한다.
+[[d1_databases]]
+binding = "DB"
+database_name = "kw-analyzer-db"
+database_id = "8a6e999e-562d-4610-a96b-cf30a855a3e4"

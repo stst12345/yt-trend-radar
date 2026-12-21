@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[[title]]</title>
+  <meta name="description" content="[[description]]">
+  <link rel="canonical" href="[[canonical]]">
+  <meta name="robots" content="index, follow">
+  <meta name="google-adsense-account" content="[[ad.client]]">
+  <meta name="theme-color" content="#1b1035">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="유튜브 떡상 레이더">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="[[title]]">
+  <meta property="og:description" content="[[shortDescription]]">
+  <meta property="og:url" content="[[canonical]]">
+  <meta property="og:image" content="[[ogImage]]">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="[[title]]">
+  <meta name="twitter:description" content="[[shortDescription]]">
+  <meta name="twitter:image" content="[[ogImage]]">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=[[ad.client]]" crossorigin="anonymous"></script>
+  <script type="application/ld+json"><!--JSONLD--></script>
+  <script src="/data.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">📺 <span>유튜브 떡상 레이더</span></a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#radar">떡상 레이더</a>
+        <a href="#news">이슈 뉴스</a>
+        <a href="#guide">지수 안내</a>
+        <a href="#faq">FAQ</a>
+        <a href="/privacy">개인정보</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">한국 유튜브 · 쇼츠 실시간 트렌드 · 무료</p>
+      <h1>유튜브 떡상 레이더</h1>
+      <p class="lead">조회수 ÷ 구독자 = <strong>떡상 지수</strong>. 지금 한국에서 터지고 있는 <strong>일반 영상과 쇼츠</strong>를 한눈에 확인하고, 소형 채널 역주행까지 놓치지 마세요.</p>
+    </section>
+
+    <section class="stat-strip" id="stat-strip" aria-label="오늘의 레이더 요약">
+      <div class="stat-box"><span class="stat-label">수집 영상</span><strong id="stat-total">–</strong></div>
+      <div class="stat-box"><span class="stat-label">🔥 떡상 (지수 2↑)</span><strong id="stat-rising">–</strong></div>
+      <div class="stat-box"><span class="stat-label">📱 쇼츠</span><strong id="stat-shorts">–</strong></div>
+      <div class="stat-box"><span class="stat-label">🌱 소형 역주행</span><strong id="stat-small">–</strong></div>
+      <div class="stat-box stat-box-wide"><span class="stat-label">최근 업데이트</span><strong id="stat-updated">불러오는 중…</strong></div>
+    </section>
+
+    <!-- 상단 디스플레이 광고 -->
+    <aside class="ad-wrap" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="[[ad.client]]" data-ad-slot="[[ad.top]]" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+
+    <div id="radar-error" class="error-banner" role="alert" hidden></div>
+
+    <section id="radar" class="radar-card" aria-live="polite">
+      <div class="section-head">
+        <div>
+          <h2>지금 뜨는 영상 <span class="count-badge" id="radar-count">–</span></h2>
+          <p>조회수 ÷ 구독자 <strong>떡상 지수</strong>가 높은 순서예요. 카드를 눌러 투표·댓글에 참여하고, 키워드를 복사해 내 콘텐츠에 활용해 보세요.</p>
+        </div>
+      </div>
+
+      <div class="radar-controls">
+        <div class="chip-group" id="kind-chips" role="tablist" aria-label="영상 종류 필터">
+          <button type="button" class="chip is-active" data-kind="all" role="tab" aria-selected="true">전체</button>
+          <button type="button" class="chip" data-kind="rising" role="tab" aria-selected="false">🔥 떡상</button>
+          <button type="button" class="chip" data-kind="long" role="tab" aria-selected="false">🎬 일반</button>
+          <button type="button" class="chip" data-kind="shorts" role="tab" aria-selected="false">📱 쇼츠</button>
+          <button type="button" class="chip" data-kind="small" role="tab" aria-selected="false">🌱 소형 역주행</button>
+        </div>
+        <div class="select-row">
+          <label class="select-wrap">카테고리
+            <select id="cat-select" aria-label="카테고리 필터">
+              <option value="all">전체</option>
+              [[categoryOptionsHtml]]
+            </select>
+          </label>
+          <label class="select-wrap">정렬
+            <select id="sort-select" aria-label="정렬 기준">
+              <option value="index">떡상 지수순</option>
+              <option value="views">조회수순</option>
+              <option value="recent">최신순</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="video-grid" class="video-grid"></div>
+      <p class="radar-empty" id="radar-empty" hidden>조건에 맞는 영상이 없어요. 다른 필터를 골라 보세요.</p>
+      <p class="radar-meta" id="radar-meta">불러오는 중…</p>
+    </section>
+
+    <!-- 중간 인아티클 광고 -->
+    <aside class="ad-wrap ad-wrap-mid" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="[[ad.client]]" data-ad-slot="[[ad.mid]]"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+
+    <section id="news" class="news-card">
+      <div class="section-head">
+        <div>
+          <h2>유튜브 이슈 뉴스</h2>
+          <p>네이버 뉴스 검색에서 지금 가장 많이 다뤄지는 유튜브·쇼츠 이야기를 모았어요. (1시간 캐시)</p>
+        </div>
+      </div>
+      <ul id="news-list" class="news-list"></ul>
+      <p class="news-empty" id="news-empty" hidden>지금은 표시할 뉴스가 없어요.</p>
+    </section>
+
+    <section id="guide" class="guide-card">
+      <h2>떡상 지수 보는 법</h2>
+      <p class="formula">[[formula]]</p>
+      <div class="table-scroll">
+        <table class="grade-table">
+          <thead><tr><th>등급</th><th>이름</th><th>떡상 지수</th><th>어떤 영상인가요?</th></tr></thead>
+          <tbody>[[gradeRowsHtml]]</tbody>
+        </table>
+      </div>
+      <ul class="guide-notes">[[guideNotesHtml]]</ul>
+    </section>
+
+    <section id="faq" class="faq-card">
+      <h2>자주 묻는 질문</h2>
+      <div class="faq-list">[[faqHtml]]</div>
+    </section>
+
+    <!-- 하단 멀티플렉스 광고 -->
+    <aside class="ad-wrap ad-wrap-bottom" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-ad-client="[[ad.client]]" data-ad-slot="[[ad.bottom]]"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>유튜브 떡상 레이더</strong> · trend.1yeol.com</p>
+      <p class="footer-links"><a href="/privacy">개인정보처리방침</a> · <a href="#top">맨 위로</a> · <a href="https://kw.1yeol.com" target="_blank" rel="noopener">키워드 황금비율 판독기 ↗</a></p>
+      <p class="footer-note">영상 정보(제목·조회수·게시 시간)는 유튜브 공개 데이터를, 뉴스는 네이버 검색 API를 기준으로 합니다. 유튜브·네이버와 제휴·보증 관계가 없는 독립 도구이며, 지표는 조회 시점에 따라 조금 다를 수 있어요. 영상 썸네일과 제목의 저작권은 각 원저작자(유튜브 채널)에게 있습니다.</p>
+      <p class="footer-copy">© 2026 trend.1yeol.com</p>
+    </div>
+  </footer>
+</body>
+</html>
