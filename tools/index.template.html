@@ -23,20 +23,21 @@
   <meta name="twitter:description" content="[[shortDescription]]">
   <meta name="twitter:image" content="[[ogImage]]">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%BA%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=20270101">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=[[ad.client]]" crossorigin="anonymous"></script>
   <script type="application/ld+json"><!--JSONLD--></script>
-  <script src="/data.js" defer></script>
-  <script src="/app.js" defer></script>
+  <script src="/data.js?v=20270101" defer></script>
+  <script src="/app.js?v=20270101" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/">📺 <span>유튜브 떡상 레이더</span></a>
       <nav class="site-nav" aria-label="주요 메뉴">
-        <a href="#radar">떡상 레이더</a>
-        <a href="#news">이슈 뉴스</a>
-        <a href="#guide">지수 안내</a>
+        <button type="button" class="nav-link" data-tab-link="finder">영상 찾기</button>
+        <button type="button" class="nav-link" data-tab-link="hot">급상승</button>
+        <button type="button" class="nav-link" data-tab-link="saved">수집한 영상</button>
+        <a href="#guide">지표 안내</a>
         <a href="#faq">FAQ</a>
         <a href="/privacy">개인정보</a>
       </nav>
@@ -45,18 +46,16 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">한국 유튜브 · 쇼츠 실시간 트렌드 · 무료</p>
+      <p class="eyebrow">유튜브 바이럴 리서치 · 키워드 검색 · 무료</p>
       <h1>유튜브 떡상 레이더</h1>
-      <p class="lead">조회수 ÷ 구독자 = <strong>떡상 지수</strong>. 지금 한국에서 터지고 있는 <strong>일반 영상과 쇼츠</strong>를 한눈에 확인하고, 소형 채널 역주행까지 놓치지 마세요.</p>
+      <p class="lead">키워드로 유튜브 영상을 찾아 <strong>성과도(조회수 ÷ 구독자)</strong>와 <strong>기여도(조회수 ÷ 채널 평균 조회수)</strong>를 5단계 등급으로 분석해요. 국가·기간·쇼츠 필터와 채널 분석, 수집한 영상 JSON·CSV 내보내기까지 무료로 써 보세요.</p>
     </section>
 
-    <section class="stat-strip" id="stat-strip" aria-label="오늘의 레이더 요약">
-      <div class="stat-box"><span class="stat-label">수집 영상</span><strong id="stat-total">–</strong></div>
-      <div class="stat-box"><span class="stat-label">🔥 떡상 (지수 2↑)</span><strong id="stat-rising">–</strong></div>
-      <div class="stat-box"><span class="stat-label">📱 쇼츠</span><strong id="stat-shorts">–</strong></div>
-      <div class="stat-box"><span class="stat-label">🌱 소형 역주행</span><strong id="stat-small">–</strong></div>
-      <div class="stat-box stat-box-wide"><span class="stat-label">최근 업데이트</span><strong id="stat-updated">불러오는 중…</strong></div>
-    </section>
+    <nav class="tab-bar" id="tabbar" role="tablist" aria-label="화면 전환">
+      <button type="button" class="tab-btn is-active" id="tab-finder" data-tab="finder" role="tab" aria-selected="true" aria-controls="panel-finder">🔍 영상 찾기</button>
+      <button type="button" class="tab-btn" id="tab-hot" data-tab="hot" role="tab" aria-selected="false" aria-controls="panel-hot">🔥 급상승 <span class="tab-hint">오늘</span></button>
+      <button type="button" class="tab-btn" id="tab-saved" data-tab="saved" role="tab" aria-selected="false" aria-controls="panel-saved">🔖 수집한 영상 <span class="count-badge" id="saved-count">0</span></button>
+    </nav>
 
     <!-- 상단 디스플레이 광고 -->
     <aside class="ad-wrap" aria-label="광고">
@@ -65,44 +64,167 @@
       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </aside>
 
-    <div id="radar-error" class="error-banner" role="alert" hidden></div>
+    <!-- ───────────── 영상 찾기 (키워드 검색) ───────────── -->
+    <section class="tab-panel" id="panel-finder" data-panel="finder" role="tabpanel" aria-labelledby="tab-finder">
+      <div class="finder-card">
+        <form id="search-form" class="search-form" role="search" autocomplete="off">
+          <label class="sr-only" for="search-input">유튜브 검색어</label>
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="search-input" type="search" name="q" maxlength="80" placeholder="키워드를 입력하세요 (예: 연말정산, 시니어 사연)" enterkeyhint="search" aria-label="유튜브 검색어">
+            <button type="submit" id="search-submit" class="search-btn">찾기</button>
+          </div>
+        </form>
 
-    <section id="radar" class="radar-card" aria-live="polite">
-      <div class="section-head">
-        <div>
-          <h2>지금 뜨는 영상 <span class="count-badge" id="radar-count">–</span></h2>
-          <p>조회수 ÷ 구독자 <strong>떡상 지수</strong>가 높은 순서예요. 카드를 눌러 투표·댓글에 참여하고, 키워드를 복사해 내 콘텐츠에 활용해 보세요.</p>
+        <div class="preset-row" id="preset-chips" aria-label="추천 검색어">
+          <span class="preset-label">추천 검색어</span>
+          <button type="button" class="preset-chip" data-q="시니어 사연">시니어 사연</button>
+          <button type="button" class="preset-chip" data-q="연말정산">연말정산</button>
+          <button type="button" class="preset-chip" data-q="경제 다큐">경제 다큐</button>
+          <button type="button" class="preset-chip" data-q="사건사고">사건사고</button>
+          <button type="button" class="preset-chip" data-q="요리 레시피">요리 레시피</button>
         </div>
-      </div>
 
-      <div class="radar-controls">
-        <div class="chip-group" id="kind-chips" role="tablist" aria-label="영상 종류 필터">
-          <button type="button" class="chip is-active" data-kind="all" role="tab" aria-selected="true">전체</button>
-          <button type="button" class="chip" data-kind="rising" role="tab" aria-selected="false">🔥 떡상</button>
-          <button type="button" class="chip" data-kind="long" role="tab" aria-selected="false">🎬 일반</button>
-          <button type="button" class="chip" data-kind="shorts" role="tab" aria-selected="false">📱 쇼츠</button>
-          <button type="button" class="chip" data-kind="small" role="tab" aria-selected="false">🌱 소형 역주행</button>
-        </div>
-        <div class="select-row">
-          <label class="select-wrap">카테고리
-            <select id="cat-select" aria-label="카테고리 필터">
-              <option value="all">전체</option>
-              [[categoryOptionsHtml]]
+        <div class="filter-grid">
+          <label class="select-wrap">국가
+            <select id="search-region" aria-label="검색 국가">
+              <option value="KR" selected>한국 (KR)</option>
+              <option value="US">미국 (US)</option>
+              <option value="JP">일본 (JP)</option>
+            </select>
+          </label>
+          <label class="select-wrap">기간
+            <select id="search-period" aria-label="게시 기간">
+              <option value="7">최근 7일</option>
+              <option value="30">최근 30일</option>
+              <option value="365" selected>최근 1년</option>
+              <option value="0">전체</option>
+            </select>
+          </label>
+          <label class="select-wrap">영상 형식
+            <select id="search-format" aria-label="영상 형식 필터">
+              <option value="all" selected>전체</option>
+              <option value="long">롱폼만 (≥61초)</option>
+              <option value="shorts">쇼츠만 (≤60초)</option>
             </select>
           </label>
           <label class="select-wrap">정렬
-            <select id="sort-select" aria-label="정렬 기준">
-              <option value="index">떡상 지수순</option>
+            <select id="search-sort" aria-label="검색 결과 정렬">
+              <option value="performance" selected>성과도순</option>
+              <option value="contribution">기여도순</option>
+              <option value="velocity">시간당 조회수순</option>
               <option value="views">조회수순</option>
+              <option value="subs">구독자 적은순</option>
               <option value="recent">최신순</option>
             </select>
           </label>
         </div>
+
+        <div class="grade-filters" id="search-grade-filters" aria-label="등급 빠른 필터">
+          <span class="preset-label">빠른 필터</span>
+          <button type="button" class="gf-chip" data-gf="perf-good" aria-pressed="false">성과도 Good+</button>
+          <button type="button" class="gf-chip" data-gf="contrib-good" aria-pressed="false">기여도 Good+</button>
+          <button type="button" class="gf-chip" data-gf="small" aria-pressed="false">소규모 채널(구독자 1만 이하)</button>
+        </div>
+
+        <p class="finder-note">공식 YouTube Data API v3 실시간 지표 기반 · <strong>성과도</strong> = 영상 조회수 ÷ max(채널 구독자 수, 1) · <strong>기여도</strong> = 영상 조회수 ÷ 채널 평균 조회수(총 조회수 ÷ 총 영상 수) · <strong>조회 속도</strong> = 조회수 ÷ 게시 후 경과 시간(최소 1시간). 노출확률·시청자 연령/성비처럼 유튜브가 공개하지 않는 지표는 표시하지 않아요.</p>
       </div>
 
-      <div id="video-grid" class="video-grid"></div>
-      <p class="radar-empty" id="radar-empty" hidden>조건에 맞는 영상이 없어요. 다른 필터를 골라 보세요.</p>
-      <p class="radar-meta" id="radar-meta">불러오는 중…</p>
+      <div id="search-error" class="error-banner" role="alert" hidden></div>
+
+      <div class="search-status">
+        <div>
+          <h2 class="sr-only">검색 결과</h2>
+          <p class="search-summary" id="search-summary">검색 준비 중…</p>
+        </div>
+        <p class="radar-meta" id="search-meta"></p>
+      </div>
+
+      <div class="search-grid" id="search-grid"></div>
+      <div class="search-grid search-skeleton" id="search-skeleton" hidden aria-hidden="true"></div>
+      <p class="radar-empty" id="search-empty" hidden>검색어를 입력하면 유튜브 영상을 찾아 성과도·기여도로 분석해 드려요.</p>
+    </section>
+
+    <!-- ───────────── 급상승 (기존 레이더 + 뉴스) ───────────── -->
+    <section class="tab-panel" id="panel-hot" data-panel="hot" role="tabpanel" aria-labelledby="tab-hot" hidden>
+      <section class="stat-strip" id="stat-strip" aria-label="오늘의 레이더 요약">
+        <div class="stat-box"><span class="stat-label">수집 영상</span><strong id="stat-total">–</strong></div>
+        <div class="stat-box"><span class="stat-label">🔥 떡상 (지수 2↑)</span><strong id="stat-rising">–</strong></div>
+        <div class="stat-box"><span class="stat-label">📱 쇼츠</span><strong id="stat-shorts">–</strong></div>
+        <div class="stat-box"><span class="stat-label">🌱 소형 역주행</span><strong id="stat-small">–</strong></div>
+        <div class="stat-box stat-box-wide"><span class="stat-label">최근 업데이트</span><strong id="stat-updated">불러오는 중…</strong></div>
+      </section>
+
+      <div id="radar-error" class="error-banner" role="alert" hidden></div>
+
+      <section id="radar" class="radar-card" aria-live="polite">
+        <div class="section-head">
+          <div>
+            <h2>지금 뜨는 영상 <span class="count-badge" id="radar-count">–</span></h2>
+            <p>한국 유튜브 급상승·쇼츠를 조회수 ÷ 구독자 <strong>떡상 지수</strong> 순으로 모았어요. 카드에서 투표·댓글에 참여하고, 키워드를 복사해 내 콘텐츠에 활용해 보세요.</p>
+          </div>
+        </div>
+
+        <div class="radar-controls">
+          <div class="chip-group" id="kind-chips" role="tablist" aria-label="영상 종류 필터">
+            <button type="button" class="chip is-active" data-kind="all" role="tab" aria-selected="true">전체</button>
+            <button type="button" class="chip" data-kind="rising" role="tab" aria-selected="false">🔥 떡상</button>
+            <button type="button" class="chip" data-kind="long" role="tab" aria-selected="false">🎬 일반</button>
+            <button type="button" class="chip" data-kind="shorts" role="tab" aria-selected="false">📱 쇼츠</button>
+            <button type="button" class="chip" data-kind="small" role="tab" aria-selected="false">🌱 소형 역주행</button>
+          </div>
+          <div class="select-row">
+            <label class="select-wrap">카테고리
+              <select id="cat-select" aria-label="카테고리 필터">
+                <option value="all">전체</option>
+                [[categoryOptionsHtml]]
+              </select>
+            </label>
+            <label class="select-wrap">정렬
+              <select id="sort-select" aria-label="정렬 기준">
+                <option value="index">떡상 지수순</option>
+                <option value="views">조회수순</option>
+                <option value="recent">최신순</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="video-grid" class="video-grid"></div>
+        <p class="radar-empty" id="radar-empty" hidden>조건에 맞는 영상이 없어요. 다른 필터를 골라 보세요.</p>
+        <p class="radar-meta" id="radar-meta">불러오는 중…</p>
+      </section>
+
+      <section id="news" class="news-card">
+        <div class="section-head">
+          <div>
+            <h2>유튜브 이슈 뉴스</h2>
+            <p>네이버 뉴스 검색에서 지금 가장 많이 다뤄지는 유튜브·쇼츠 이야기를 모았어요. (1시간 캐시)</p>
+          </div>
+        </div>
+        <ul id="news-list" class="news-list"></ul>
+        <p class="news-empty" id="news-empty" hidden>지금은 표시할 뉴스가 없어요.</p>
+      </section>
+    </section>
+
+    <!-- ───────────── 수집한 영상 (localStorage) ───────────── -->
+    <section class="tab-panel" id="panel-saved" data-panel="saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
+      <div class="saved-card">
+        <div class="section-head saved-head">
+          <div>
+            <h2>수집한 영상 <span class="count-badge" id="saved-total">0</span></h2>
+            <p>마음에 든 벤치마크 영상을 한 번에 모아 둔 목록이에요. 서버가 아니라 <strong>내 브라우저(localStorage)</strong>에만 저장되고, JSON·CSV로 내보낼 수 있어요.</p>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn-mini" id="saved-export-json">⬇ JSON 내보내기</button>
+            <button type="button" class="btn-mini" id="saved-export-csv">⬇ CSV 내보내기</button>
+            <button type="button" class="btn-mini btn-mini-ghost" id="saved-clear">전체 비우기</button>
+          </div>
+        </div>
+        <div class="search-grid" id="saved-grid"></div>
+        <p class="radar-empty" id="saved-empty">아직 수집한 영상이 없어요. 영상 카드의 🔖 버튼을 눌러 저장해 보세요.</p>
+        <p class="radar-meta" id="saved-meta"></p>
+      </div>
     </section>
 
     <!-- 중간 인아티클 광고 -->
@@ -112,24 +234,26 @@
       <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     </aside>
 
-    <section id="news" class="news-card">
-      <div class="section-head">
-        <div>
-          <h2>유튜브 이슈 뉴스</h2>
-          <p>네이버 뉴스 검색에서 지금 가장 많이 다뤄지는 유튜브·쇼츠 이야기를 모았어요. (1시간 캐시)</p>
-        </div>
-      </div>
-      <ul id="news-list" class="news-list"></ul>
-      <p class="news-empty" id="news-empty" hidden>지금은 표시할 뉴스가 없어요.</p>
-    </section>
-
     <section id="guide" class="guide-card">
-      <h2>떡상 지수 보는 법</h2>
+      <h2>지표 보는 법</h2>
       <p class="formula">[[formula]]</p>
       <div class="table-scroll">
         <table class="grade-table">
           <thead><tr><th>등급</th><th>이름</th><th>떡상 지수</th><th>어떤 영상인가요?</th></tr></thead>
           <tbody>[[gradeRowsHtml]]</tbody>
+        </table>
+      </div>
+
+      <h3 class="guide-sub">영상 찾기 — 성과도·기여도 5단계 등급</h3>
+      <p class="guide-formulas">
+        <strong>성과도</strong> = 영상 조회수 ÷ max(채널 구독자 수, 1) &nbsp;·&nbsp;
+        <strong>기여도</strong> = 영상 조회수 ÷ 채널 평균 조회수(채널 총 조회수 ÷ 총 영상 수) &nbsp;·&nbsp;
+        <strong>조회 속도</strong> = 조회수 ÷ 게시 후 경과 시간(최소 1시간 기준)
+      </p>
+      <div class="table-scroll">
+        <table class="tier-table">
+          <thead><tr><th>등급</th><th>성과도</th><th>기여도</th><th>어떤 영상인가요?</th></tr></thead>
+          <tbody>[[tierRowsHtml]]</tbody>
         </table>
       </div>
       <ul class="guide-notes">[[guideNotesHtml]]</ul>
@@ -152,9 +276,19 @@
     <div class="wrap footer-inner">
       <p><strong>유튜브 떡상 레이더</strong> · trend.1yeol.com</p>
       <p class="footer-links"><a href="/privacy">개인정보처리방침</a> · <a href="#top">맨 위로</a> · <a href="https://kw.1yeol.com" target="_blank" rel="noopener">키워드 황금비율 판독기 ↗</a></p>
-      <p class="footer-note">영상 정보(제목·조회수·게시 시간)는 유튜브 공개 데이터를, 뉴스는 네이버 검색 API를 기준으로 합니다. 유튜브·네이버와 제휴·보증 관계가 없는 독립 도구이며, 지표는 조회 시점에 따라 조금 다를 수 있어요. 영상 썸네일과 제목의 저작권은 각 원저작자(유튜브 채널)에게 있습니다.</p>
+      <p class="footer-note">영상 정보(제목·조회수·구독자·게시 시간·영상 길이)는 공식 YouTube Data API v3 지표를, 뉴스는 네이버 검색 API를 기준으로 합니다. 성과도·기여도·조회 속도는 위 공식으로 직접 계산한 값이며, 노출확률·시청자 성비처럼 유튜브가 공개하지 않는 지표는 제공하지 않아요. 유튜브·네이버와 제휴·보증 관계가 없는 독립 도구이며, 지표는 조회 시점에 따라 조금 다를 수 있어요. 영상 썸네일과 제목의 저작권은 각 원저작자(유튜브 채널)에게 있습니다.</p>
       <p class="footer-copy">© 2026 trend.1yeol.com</p>
     </div>
   </footer>
+
+  <!-- 영상 상세 모달 -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+      <button type="button" class="modal-close" id="modal-close" aria-label="닫기">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

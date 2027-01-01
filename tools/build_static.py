@@ -52,6 +52,12 @@ def build_jsonld() -> dict:
                 "browserRequirements": "JavaScript 지원 브라우저",
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
                 "featureList": [
+                    "키워드로 유튜브 영상 찾기(국가·기간·롱폼/쇼츠 필터)",
+                    "성과도(조회수 ÷ 구독자) 5단계 등급",
+                    "기여도(조회수 ÷ 채널 평균 조회수) 5단계 등급",
+                    "시간당 조회수(조회 속도) 계산",
+                    "영상 상세 분석 모달과 채널 인기 영상 보기",
+                    "수집한 영상 저장과 JSON·CSV 내보내기",
                     "한국 유튜브 급상승·떡상 영상 랭킹",
                     "조회수 ÷ 구독자 떡상 지수 계산",
                     "소형 채널 역주행 필터",
@@ -88,6 +94,7 @@ def build_data_js() -> str:
         "limits": DATA["limits"],
         "categories": DATA["categories"],
         "grades": DATA["grades"],
+        "tiers": DATA.get("tiers", []),
         "guide": DATA["guide"],
     }
     return (
@@ -104,6 +111,11 @@ def main() -> None:
         for g in DATA["grades"]
     )
     guide_notes = "\n        ".join(f"<li>{esc(n)}</li>" for n in DATA["guide"]["notes"])
+    tier_rows = "\n            ".join(
+        f'<tr><td><span class="tier-dot" data-tier="{esc(t["id"])}">{esc(t["label"])}</span></td>'
+        f'<td>{esc(t["perfRange"])}</td><td>{esc(t["contribRange"])}</td><td>{esc(t["desc"])}</td></tr>'
+        for t in DATA.get("tiers", [])
+    )
     faq_html = "\n      ".join(
         f'<details class="faq-item"><summary>{esc(f["q"])}</summary><p>{esc(f["a"])}</p></details>'
         for f in DATA["faq"]
@@ -123,6 +135,7 @@ def main() -> None:
         "ad.bottom": esc(SLOTS["bottom"]),
         "categoryOptionsHtml": category_options,
         "gradeRowsHtml": grade_rows,
+        "tierRowsHtml": tier_rows,
         "guideNotesHtml": guide_notes,
         "faqHtml": faq_html,
         "formula": esc(DATA["guide"]["formula"]),

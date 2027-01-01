@@ -77,6 +77,8 @@ def main():
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(base + "/", wait_until="networkidle")
+            # 기본 탭은 '영상 찾기' — 기존 급상승(레이더) 검증은 '급상승' 탭을 연 뒤 진행
+            page.click("#tab-hot")
             wait_until(page, "document.querySelectorAll('.video-card').length > 0", 12)
 
             title = page.title()
@@ -203,6 +205,7 @@ def main():
             merr: list[str] = []
             mp.on("pageerror", lambda e: merr.append(str(e)))
             mp.goto(base + "/", wait_until="networkidle")
+            mp.click("#tab-hot")
             wait_until(mp, "document.querySelectorAll('.video-card').length > 0", 12)
             check_true("모바일 카드 렌더", mp.locator(".video-card").count() >= 10)
             over_m = mp.evaluate("document.documentElement.scrollWidth - window.innerWidth")
